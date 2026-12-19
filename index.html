@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>果冻跳水俱乐部 · Jelly Dive</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+body{margin:0;overflow:hidden;background:#88eaff;color:#07567a;font: bold 16px system-ui,sans-serif}
+canvas{position:fixed;width:100%;height:100%;inset:0;touch-action:none}
+#splash{display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at 45% 30%,#fffbe1,#a3fafa 45%,#40c8eb)}
+#splash b{font-size:clamp(26px,6vw,54px);font-weight:1000;letter-spacing:.04em;color:#ff354e;text-shadow:0 3px white,0 5px #209cb9;animation:bob 1s alternate infinite ease-in-out}
+@keyframes bob{to{transform:translateY(-12px) scale(1.04,.95)}}
+#logo{position:fixed;pointer-events:none;left:2%;top:2%;width:min(25vw,320px);filter:drop-shadow(0 5px 7px #08698436)}
+nav{position:fixed;top:max(22px,env(safe-area-inset-top));right:2%;display:flex;gap:10px}
+button,#hint{border:solid 3px #fff;background:#fffef2f5;border-radius:40px;box-shadow:0 4px 0 #2392ad,0 7px 14px #0b72944a;color:#086496}
+button{width:48px;height:48px;cursor:pointer;padding:8px}
+button:active{transform:translateY(3px)}
+svg{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#hint{position:fixed;bottom:max(3%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:9px 20px;white-space:nowrap;pointer-events:none;font-size:15px;letter-spacing:.04em}
+#hint strong{color:#ea2751}
+#hint small{padding-left:14px;border-left:1px solid #9cdeea;margin-left:14px}
+@media(aspect-ratio<1){#logo{width:min(58vw,320px);top:4%}nav{top:5%;right:4%}button{width:42px;height:42px}#hint{bottom:6%;text-align:center;font-size:14px}#hint small{border:0;display:block;margin:3px 0 0;padding:0}}
+</style>
+  <script type="module" crossorigin src="/jelly-dive-web/assets/index-_0utdNP-.js"></script>
+</head>
+<body>
+<div id="splash" role="status"><b>果冻跳水俱乐部</b><p>小企鹅正在戴泳帽…</p></div>
+<canvas aria-label="按住果冻往下拖，松手弹飞小企鹅"></canvas>
+<img id="logo" src="/jelly-dive-web/assets/logo-CbQ1iQfK.png" alt="果冻跳水俱乐部">
+<nav>
+<button id="sound" aria-label="静音" title="声音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button>
+<button id="home" aria-label="回到正面" title="回到正面"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M3 4v7h7"/><path d="m9 13 3-3 3 3v3H9Z" fill="currentColor"/></svg></button>
+</nav>
+<div id="hint"><strong>下拉果冻</strong> · 按小球 · 长按企鹅<small>点海面逗鱼 · 拖动转向 · 滚轮或双指缩放</small></div>
+<!-- GAME-LOADING-BOOT:START -->
+<style data-game-loading>
+#splash{position:fixed;inset:0;z-index:2147483647;transition:opacity .32s ease}
+#splash[data-loading-state="done"]{opacity:0;pointer-events:none}
+#splash [data-loading-progress]{display:flex;align-items:center;gap:10px;width:min(240px,64vw);margin-top:12px}
+#splash [data-loading-progress][hidden]{display:none}
+#splash [data-loading-progress] progress{flex:1;height:6px;accent-color:currentColor}
+#splash [data-loading-percent]{font-style:normal;font-size:12px;letter-spacing:.04em;min-width:3em;text-align:right;font-variant-numeric:tabular-nums;opacity:.88}
+#splash [data-loading-retry]{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}
+#splash [data-loading-retry][hidden]{display:none}
+#splash [data-loading-error]{margin:0;font-size:13px;opacity:.9;letter-spacing:.04em}
+#splash [data-loading-retry-btn]{appearance:none;border:1px solid currentColor;background:transparent;color:inherit;padding:7px 18px;border-radius:999px;font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer}
+#splash [data-loading-retry-btn]:hover{opacity:.82}
+@media (prefers-reduced-motion:reduce){#splash{transition:none}}
+</style>
+<script data-game-loading>
+(function(){
+  var el=document.getElementById('splash');
+  if(!el||window.__GAME_LOADING__)return;
+  el.setAttribute('data-loading-state','loading');
+  var textEl=el.querySelector('[data-loading-text]')||el.querySelector('span');
+  if(textEl)textEl.setAttribute('data-loading-text','');
+  var progWrap=el.querySelector('[data-loading-progress]');
+  if(!progWrap){
+    progWrap=document.createElement('div');
+    progWrap.setAttribute('data-loading-progress','');
+    progWrap.hidden=true;
+    progWrap.innerHTML='<progress value="0" max="1" aria-label="加载进度"></progress><em data-loading-percent></em>';
+    el.appendChild(progWrap);
+  }
+  var bar=progWrap.querySelector('progress');
+  var pct=progWrap.querySelector('[data-loading-percent]');
+  var retryWrap=el.querySelector('[data-loading-retry]');
+  if(!retryWrap){
+    retryWrap=document.createElement('div');
+    retryWrap.setAttribute('data-loading-retry','');
+    retryWrap.hidden=true;
+    retryWrap.innerHTML='<p data-loading-error></p><button type="button" data-loading-retry-btn>重新加载</button>';
+    el.appendChild(retryWrap);
+  }
+  var errEl=retryWrap.querySelector('[data-loading-error]');
+  var retryBtn=retryWrap.querySelector('[data-loading-retry-btn]');
+  if(retryBtn){retryBtn.onclick=function(){location.reload();};}
+  var state='loading';
+  var STALL_MS=45000;
+  var slowMsg='加载耗时较长，可点击重试';
+  var slowTimer=0;
+  var lastRatio=-1;
+  var lastMsg=textEl?textEl.textContent:'';
+  function clearSlow(){
+    if(slowTimer){clearTimeout(slowTimer);slowTimer=0;}
+  }
+  function hideSlow(){
+    el.removeAttribute('data-loading-slow');
+    if(errEl&&errEl.textContent===slowMsg)errEl.textContent='';
+    if(state==='loading')retryWrap.hidden=true;
+  }
+  function armSlow(){
+    clearSlow();
+    if(state!=='loading')return;
+    slowTimer=setTimeout(function(){
+      if(state!=='loading')return;
+      el.setAttribute('data-loading-slow','true');
+      if(errEl&&!errEl.textContent)errEl.textContent=slowMsg;
+      retryWrap.hidden=false;
+    },STALL_MS);
+  }
+  function bumpSlow(){
+    hideSlow();
+    armSlow();
+  }
+  armSlow();
+  function cleanup(){
+    clearSlow();
+    window.removeEventListener('error',onErr,true);
+    window.removeEventListener('unhandledrejection',onRej);
+  }
+  function fail(msg){
+    if(state==='done')return;
+    state='error';
+    cleanup();
+    el.removeAttribute('data-loading-slow');
+    el.setAttribute('data-loading-state','error');
+    if(errEl)errEl.textContent=msg||'资源加载失败，请检查网络后重试';
+    retryWrap.hidden=false;
+  }
+  function onErr(e){
+    if(state!=='loading')return;
+    var t=e&&e.target;
+    if(t&&t!==window&&(t.tagName==='SCRIPT'||(t.tagName==='LINK'&&t.rel==='stylesheet'))){
+      fail('核心资源加载失败，请检查网络后重试');
+      return;
+    }
+    if(e&&e.error){fail('游戏启动异常，请点击重新加载');}
+  }
+  function onRej(){
+    if(state!=='loading')return;
+    fail('资源初始化失败，请点击重新加载');
+  }
+  window.addEventListener('error',onErr,true);
+  window.addEventListener('unhandledrejection',onRej);
+  window.__GAME_LOADING__={
+    getState:function(){return state;},
+    setMessage:function(msg){
+      if(state!=='loading'||!msg)return;
+      var s=String(msg);
+      if(textEl)textEl.textContent=s;
+      if(s!==lastMsg){lastMsg=s;bumpSlow();}
+    },
+    setProgress:function(loaded,total,msg){
+      if(state!=='loading')return;
+      var advanced=false;
+      if(msg){
+        var s=String(msg);
+        if(textEl)textEl.textContent=s;
+        if(s!==lastMsg){lastMsg=s;lastRatio=-1;advanced=true;}
+      }
+      if(typeof total==='number'&&total>0&&typeof loaded==='number'&&loaded>=0){
+        var r=Math.max(0,Math.min(1,loaded/total));
+        progWrap.hidden=false;
+        if(bar)bar.value=r;
+        if(pct)pct.textContent=Math.round(r*100)+'%';
+        if(r>lastRatio){lastRatio=r;advanced=true;}
+      }
+      if(advanced)bumpSlow();
+    },
+    fail:fail,
+    ready:function(){
+      if(state!=='loading')return;
+      state='done';
+      cleanup();
+      var remove=function(){if(el.parentNode)el.parentNode.removeChild(el);};
+      var hide=function(){
+        el.setAttribute('data-loading-state','done');
+        el.addEventListener('transitionend',remove,{once:true});
+        setTimeout(remove,500);
+      };
+      if(typeof requestAnimationFrame==='function')requestAnimationFrame(hide);
+      else hide();
+    }
+  };
+})();
+</script>
+<!-- GAME-LOADING-BOOT:END -->
+</body></html>
